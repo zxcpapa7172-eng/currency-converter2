@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>外幣轉台幣換算</title>
+</head>
+<body>
+  <h2>外幣轉換台幣</h2>
+
+  <!-- 幣別選項 -->
+  <label>選擇幣別：</label>
+  <select id="currency"></select>
+  <button onclick="setDefaultCurrency()">設為預設幣別</button>
+  <br><br>
+
+  <!-- 金額輸入 -->
+  <label>輸入金額：</label>
+  <input type="number" id="amount" oninput="convert()">
+  <p>台幣金額：<span id="twd"></span></p>
+  <p>目前匯率 (台銀賣出價)：<span id="rate">載入中...</span></p>
+  <p>更新時間：<span id="update">載入中...</span></p>
+
+  <script>
+    let rate = 1;
+    let currencyList = {
+      USD: {name: "美元", rate: 32.5},
+      HKD: {name: "港幣", rate: 4.2},
+      GBP: {name: "英鎊", rate: 41.0},
+      AUD: {name: "澳幣", rate: 21.5},
+      CAD: {name: "加拿大幣", rate: 23.5},
+      SGD: {name: "新加坡幣", rate: 24.0},
+      CHF: {name: "瑞士法郎", rate: 36.0},
+      JPY: {name: "日圓", rate: 0.215},
+      ZAR: {name: "南非幣", rate: 1.8},
+      SEK: {name: "瑞典幣", rate: 3.0},
+      NZD: {name: "紐幣", rate: 19.5},
+      THB: {name: "泰銖", rate: 0.9},
+      PHP: {name: "菲律賓披索", rate: 0.58},
+      IDR: {name: "印尼幣", rate: 0.0021},
+      EUR: {name: "歐元", rate: 35.0},
+      KRW: {name: "韓元", rate: 0.023},
+      MYR: {name: "馬來幣", rate: 7.2},
+      CNY: {name: "人民幣", rate: 4.5}
+    };
+
+    // 初始化選單
+    function initCurrencySelect() {
+      const select = document.getElementById("currency");
+      select.innerHTML = "";
+      for (let code in currencyList) {
+        let option = document.createElement("option");
+        option.value = code;
+        option.text = currencyList[code].name + " (" + code + ")";
+        select.appendChild(option);
+      }
+
+      // 如果有預設幣別，選取它
+      const defaultCurrency = localStorage.getItem("defaultCurrency");
+      if (defaultCurrency && currencyList[defaultCurrency]) {
+        select.value = defaultCurrency;
+        rate = currencyList[defaultCurrency].rate;
+      } else {
+        select.value = "KRW"; // 預設韓元
+        rate = currencyList["KRW"].rate;
+      }
+
+      document.getElementById("rate").innerText = rate;
+      document.getElementById("update").innerText = new Date().toLocaleString();
+    }
+
+    // 設為預設幣別
+    function setDefaultCurrency() {
+      const select = document.getElementById("currency");
+      localStorage.setItem("defaultCurrency", select.value);
+      alert("已設為預設幣別：" + currencyList[select.value].name);
+    }
+
+    // 換算
+    function convert() {
+      const select = document.getElementById("currency");
+      rate = currencyList[select.value].rate || 1;
+
+      let amount = document.getElementById("amount").value;
+      let twd = amount * rate;
+      document.getElementById("twd").innerText = "NT$ " + twd.toFixed(2);
+      document.getElementById("rate").innerText = rate;
+      document.getElementById("update").innerText = new Date().toLocaleString();
+    }
+
+    // 頁面載入時初始化
+    initCurrencySelect();
+  </script>
+</body>
+</html>
